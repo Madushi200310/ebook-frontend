@@ -50,19 +50,19 @@ export default function MyStories() {
         <button
           onClick={() => navigate("/create-story")}
           style={newButtonStyle}
+          onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
+          onMouseLeave={e => e.currentTarget.style.opacity = "1"}
         >
           + New Story
         </button>
       </div>
 
       {loading ? (
-        <p style={loadingStyle}>Loading...</p>
+        <p style={loadingStyle}>✨ Loading...</p>
       ) : stories.length === 0 ? (
         <div style={emptyStyle}>
           <p style={{ fontSize: "3rem" }}>✍️</p>
-          <p style={{ color: "#718096" }}>
-            You have not written any stories yet.
-          </p>
+          <p style={{ color: "#a89ec9" }}>You have not written any stories yet.</p>
           <button
             onClick={() => navigate("/create-story")}
             style={newButtonStyle}
@@ -84,19 +84,24 @@ export default function MyStories() {
             </thead>
             <tbody>
               {stories.map((story) => (
-                <tr key={story.id} style={trStyle}>
+                <tr
+                  key={story.id}
+                  style={trStyle}
+                  onMouseEnter={e => e.currentTarget.style.backgroundColor = "rgba(255,107,157,0.05)"}
+                  onMouseLeave={e => e.currentTarget.style.backgroundColor = "transparent"}
+                >
                   <td style={tdStyle}>
-                    <strong style={{ color: "#2D3748" }}>{story.title}</strong>
-                    <p style={{ color: "#718096", fontSize: "0.85rem", margin: "4px 0 0" }}>
+                    <strong style={{ color: "#ffffff" }}>{story.title}</strong>
+                    <p style={{ color: "#a89ec9", fontSize: "0.85rem", margin: "4px 0 0" }}>
                       {story.description?.substring(0, 60)}...
                     </p>
                   </td>
                   <td style={tdStyle}>
                     <span style={story.premium ? premiumBadge : freeBadge}>
-                      {story.premium ? "Premium" : "Free"}
+                      {story.premium ? "⭐ Premium" : "✅ Free"}
                     </span>
                   </td>
-                  <td style={tdStyle}>
+                  <td style={{ ...tdStyle, color: "#ff8c69", fontWeight: "bold" }}>
                     {story.premium ? `LKR ${story.price}` : "-"}
                   </td>
                   <td style={tdStyle}>
@@ -110,15 +115,19 @@ export default function MyStories() {
                         <button
                           onClick={() => handlePublish(story.id)}
                           style={publishButtonStyle}
+                          onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
+                          onMouseLeave={e => e.currentTarget.style.opacity = "1"}
                         >
-                          Publish
+                          🚀 Publish
                         </button>
                       )}
                       <button
                         onClick={() => handleDelete(story.id)}
                         style={deleteButtonStyle}
+                        onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
+                        onMouseLeave={e => e.currentTarget.style.opacity = "1"}
                       >
-                        Delete
+                        🗑 Delete
                       </button>
                     </div>
                   </td>
@@ -137,28 +146,35 @@ const containerStyle = {
   margin: "0 auto",
   padding: "40px 20px",
 };
+
 const headerRowStyle = {
   display: "flex",
   justifyContent: "space-between",
   alignItems: "flex-start",
   marginBottom: "32px",
 };
+
 const titleStyle = {
-  color: "#2D3748",
   fontFamily: "'Merriweather', serif",
   fontSize: "2rem",
   marginBottom: "8px",
+  background: "linear-gradient(90deg, #ff6b9d, #ff8c69)",
+  WebkitBackgroundClip: "text",
+  WebkitTextFillColor: "transparent",
 };
+
 const subtitleStyle = {
-  color: "#718096",
+  color: "#a89ec9",
   fontSize: "1rem",
   margin: "0",
 };
+
 const loadingStyle = {
-  color: "#718096",
+  color: "#a89ec9",
   textAlign: "center",
   marginTop: "60px",
 };
+
 const emptyStyle = {
   textAlign: "center",
   marginTop: "80px",
@@ -167,100 +183,123 @@ const emptyStyle = {
   alignItems: "center",
   gap: "16px",
 };
+
 const tableContainerStyle = {
-  backgroundColor: "#FFFFFF",
-  borderRadius: "16px",
-  boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
+  background: "linear-gradient(145deg, #1a1840, #151330)",
+  borderRadius: "20px",
+  boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
   overflow: "hidden",
+  border: "1px solid rgba(255,107,157,0.1)",
 };
+
 const tableStyle = {
   width: "100%",
   borderCollapse: "collapse",
 };
+
 const theadStyle = {
-  backgroundColor: "#F7FAFC",
+  background: "rgba(255,107,157,0.08)",
+  borderBottom: "1px solid rgba(255,107,157,0.15)",
 };
+
 const thStyle = {
-  padding: "14px 20px",
+  padding: "16px 20px",
   textAlign: "left",
-  color: "#718096",
+  color: "#ff6b9d",
   fontSize: "0.85rem",
   fontWeight: "600",
   fontFamily: "'Lato', sans-serif",
-  borderBottom: "1px solid #E2E8F0",
+  letterSpacing: "0.5px",
+  textTransform: "uppercase",
 };
+
 const trStyle = {
-  borderBottom: "1px solid #F0F4F8",
+  borderBottom: "1px solid rgba(255,255,255,0.05)",
+  transition: "background-color 0.2s",
 };
+
 const tdStyle = {
   padding: "16px 20px",
   fontSize: "0.9rem",
   fontFamily: "'Lato', sans-serif",
   verticalAlign: "top",
+  color: "#ffffff",
 };
+
 const actionRowStyle = {
   display: "flex",
   gap: "8px",
 };
+
 const premiumBadge = {
-  backgroundColor: "#FEF3E8",
-  color: "#C4956A",
-  padding: "4px 10px",
+  background: "linear-gradient(135deg, #ff8c69, #ff6b9d)",
+  color: "#ffffff",
+  padding: "4px 12px",
   borderRadius: "20px",
   fontSize: "0.75rem",
   fontWeight: "bold",
 };
+
 const freeBadge = {
-  backgroundColor: "#E8F5EE",
-  color: "#7B9E87",
-  padding: "4px 10px",
+  background: "linear-gradient(135deg, #4ecdc4, #2ecc71)",
+  color: "#ffffff",
+  padding: "4px 12px",
   borderRadius: "20px",
   fontSize: "0.75rem",
   fontWeight: "bold",
 };
+
 const publishedBadge = {
-  backgroundColor: "#E8F5EE",
-  color: "#7B9E87",
-  padding: "4px 10px",
+  background: "linear-gradient(135deg, #4ecdc4, #2ecc71)",
+  color: "#ffffff",
+  padding: "4px 12px",
   borderRadius: "20px",
   fontSize: "0.75rem",
   fontWeight: "bold",
 };
+
 const draftBadge = {
-  backgroundColor: "#EDF2F7",
-  color: "#718096",
-  padding: "4px 10px",
+  background: "rgba(255,255,255,0.1)",
+  color: "#a89ec9",
+  padding: "4px 12px",
   borderRadius: "20px",
   fontSize: "0.75rem",
   fontWeight: "bold",
 };
+
 const newButtonStyle = {
-  backgroundColor: "#4A7C7E",
-  color: "#FFFFFF",
-  padding: "10px 20px",
-  borderRadius: "8px",
+  background: "linear-gradient(135deg, #ff6b9d, #9b59b6)",
+  color: "#ffffff",
+  padding: "10px 22px",
+  borderRadius: "20px",
   border: "none",
   fontSize: "0.95rem",
   fontFamily: "'Lato', sans-serif",
   cursor: "pointer",
+  transition: "opacity 0.3s",
+  fontWeight: "bold",
 };
+
 const publishButtonStyle = {
-  backgroundColor: "#7B9E87",
-  color: "#FFFFFF",
+  background: "linear-gradient(135deg, #4ecdc4, #2ecc71)",
+  color: "#ffffff",
   padding: "6px 14px",
-  borderRadius: "6px",
+  borderRadius: "20px",
   border: "none",
   fontSize: "0.85rem",
   fontFamily: "'Lato', sans-serif",
   cursor: "pointer",
+  transition: "opacity 0.3s",
 };
+
 const deleteButtonStyle = {
-  backgroundColor: "#FED7D7",
-  color: "#C53030",
+  background: "rgba(255,107,107,0.15)",
+  color: "#ff6b6b",
   padding: "6px 14px",
-  borderRadius: "6px",
-  border: "none",
+  borderRadius: "20px",
+  border: "1px solid rgba(255,107,107,0.3)",
   fontSize: "0.85rem",
   fontFamily: "'Lato', sans-serif",
   cursor: "pointer",
+  transition: "opacity 0.3s",
 };

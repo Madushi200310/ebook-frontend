@@ -11,7 +11,29 @@
 }
 
 body {
-  background-color: #F5F2ED;
-  color: #2D3748;
+  background-color: #0f0e2a;
+  color: #ffffff;
   font-family: 'Lato', sans-serif;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0f0e2a;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff6b9d, #9b59b6);
+  border-radius: 10px;
+}
+
+/* Global accent colors as CSS variables */
+:root {
+  --pink: #ff6b9d;
+  --coral: #ff8c69;
+  --teal: #4ecdc4;
+  --purple: #9b59b6;
+  --navy: #0f0e2a;
+  --navy-light: #1a1840;
 }

@@ -16,9 +16,7 @@ export default function ReadStory() {
 
   useEffect(() => {
     getStoryById(id)
-      .then((res) => {
-        setStory(res.data.data);
-      })
+      .then((res) => setStory(res.data.data))
       .catch(() => toast.error("Failed to load story."))
       .finally(() => setLoading(false));
 
@@ -48,45 +46,90 @@ export default function ReadStory() {
     }
   };
 
-  if (loading) return <p style={loadingStyle}>Loading story...</p>;
-  if (!story)  return <p style={loadingStyle}>Story not found.</p>;
+  if (loading) return <p style={loadingStyle}>✨ Loading story...</p>;
+  if (!story) return <p style={loadingStyle}>Story not found.</p>;
 
   return (
     <div style={containerStyle}>
+
+      {/* Back Button */}
+      <button
+        onClick={() => navigate(-1)}
+        style={backButtonStyle}
+        onMouseEnter={e => e.currentTarget.style.borderColor = "#ff6b9d"}
+        onMouseLeave={e => e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"}
+      >
+        ← Back
+      </button>
+
+      {/* Header Card */}
       <div style={headerStyle}>
-        <div>
+        <div style={{ flex: 1 }}>
           <span style={story.premium ? premiumBadge : freeBadge}>
-            {story.premium ? "Premium" : "Free"}
+            {story.premium ? "⭐ Premium" : "✅ Free"}
           </span>
           <h1 style={titleStyle}>{story.title}</h1>
           <p style={descStyle}>{story.description}</p>
         </div>
 
+        {/* Purchase Box */}
         {story.premium && !access && (
           <div style={purchaseBoxStyle}>
-            <p style={priceStyle}>LKR {story.price}</p>
+            <div style={priceTagStyle}>
+              <span style={priceStyle}>LKR {story.price}</span>
+            </div>
             <button
               onClick={handlePurchase}
               disabled={purchasing}
               style={buttonStyle}
+              onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
+              onMouseLeave={e => e.currentTarget.style.opacity = "1"}
             >
-              {purchasing ? "Processing..." : "Purchase to Read"}
+              {purchasing ? "Processing..." : "🔓 Purchase to Read"}
             </button>
+            <p style={purchaseNoteStyle}>One-time payment</p>
+          </div>
+        )}
+
+        {/* Access granted badge */}
+        {story.premium && access && (
+          <div style={accessGrantedStyle}>
+            <span style={{ fontSize: "1.5rem" }}>✅</span>
+            <span style={{ color: "#4ecdc4", fontWeight: "bold", fontSize: "0.9rem" }}>
+              Purchased
+            </span>
           </div>
         )}
       </div>
 
-      {/* Show content if free or purchased */}
+      {/* Content or Locked */}
       {(!story.premium || access) ? (
         <div style={contentStyle}>
-          {story.content}
+          {/* Reading header */}
+          <div style={readingHeaderStyle}>
+            <span style={readingLabelStyle}>📖 Reading</span>
+            <span style={readingTitleStyle}>{story.title}</span>
+          </div>
+          <div style={contentTextStyle}>
+            {story.content}
+          </div>
         </div>
       ) : (
         <div style={lockedStyle}>
-          <p style={{ fontSize: "3rem" }}>🔒</p>
-          <p style={{ color: "#718096", fontSize: "1rem" }}>
+          <div style={lockIconStyle}>🔒</div>
+          <h3 style={lockedTitleStyle}>Premium Content</h3>
+          <p style={{ color: "#a89ec9", fontSize: "1rem", marginBottom: "24px" }}>
             Purchase this story to read the full content.
           </p>
+          <button
+            onClick={handlePurchase}
+            disabled={purchasing}
+            style={buttonStyle}
+            onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
+            onMouseLeave={e => e.currentTarget.style.opacity = "1"}
+          >
+            {purchasing ? "Processing..." : "🔓 Unlock for LKR " + story.price}
+          </button>
         </div>
       )}
     </div>
@@ -98,85 +141,193 @@ const containerStyle = {
   margin: "0 auto",
   padding: "40px 20px",
 };
+
 const loadingStyle = {
   textAlign: "center",
   marginTop: "80px",
-  color: "#718096",
+  color: "#a89ec9",
+  fontSize: "1rem",
 };
+
+const backButtonStyle = {
+  background: "transparent",
+  color: "#a89ec9",
+  border: "1px solid rgba(255,255,255,0.1)",
+  padding: "8px 18px",
+  borderRadius: "20px",
+  fontSize: "0.9rem",
+  fontFamily: "'Lato', sans-serif",
+  cursor: "pointer",
+  marginBottom: "20px",
+  transition: "border-color 0.3s",
+};
+
 const headerStyle = {
-  backgroundColor: "#FFFFFF",
-  borderRadius: "16px",
+  background: "linear-gradient(145deg, #1a1840, #151330)",
+  borderRadius: "20px",
   padding: "32px",
-  boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
+  boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
   marginBottom: "24px",
   display: "flex",
   justifyContent: "space-between",
   alignItems: "flex-start",
-  gap: "20px",
+  gap: "24px",
+  border: "1px solid rgba(255,107,157,0.15)",
 };
+
 const premiumBadge = {
-  backgroundColor: "#C4956A",
-  color: "#FFFFFF",
-  padding: "4px 10px",
+  background: "linear-gradient(135deg, #ff8c69, #ff6b9d)",
+  color: "#ffffff",
+  padding: "4px 12px",
   borderRadius: "20px",
   fontSize: "0.75rem",
   fontWeight: "bold",
 };
+
 const freeBadge = {
-  backgroundColor: "#7B9E87",
-  color: "#FFFFFF",
-  padding: "4px 10px",
+  background: "linear-gradient(135deg, #4ecdc4, #2ecc71)",
+  color: "#ffffff",
+  padding: "4px 12px",
   borderRadius: "20px",
   fontSize: "0.75rem",
   fontWeight: "bold",
 };
+
 const titleStyle = {
-  color: "#2D3748",
   fontFamily: "'Merriweather', serif",
   fontSize: "1.8rem",
-  margin: "12px 0 8px",
+  margin: "16px 0 10px",
+  background: "linear-gradient(90deg, #ff6b9d, #ff8c69)",
+  WebkitBackgroundClip: "text",
+  WebkitTextFillColor: "transparent",
 };
+
 const descStyle = {
-  color: "#718096",
+  color: "#a89ec9",
   fontSize: "0.95rem",
-  lineHeight: "1.6",
+  lineHeight: "1.7",
 };
+
 const purchaseBoxStyle = {
   textAlign: "center",
-  minWidth: "150px",
+  minWidth: "160px",
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: "10px",
 };
-const priceStyle = {
-  color: "#C4956A",
-  fontWeight: "bold",
-  fontSize: "1.3rem",
-  marginBottom: "10px",
-};
-const buttonStyle = {
-  backgroundColor: "#4A7C7E",
-  color: "#FFFFFF",
+
+const priceTagStyle = {
+  background: "rgba(255,140,105,0.1)",
+  border: "1px solid rgba(255,140,105,0.3)",
+  borderRadius: "12px",
   padding: "10px 20px",
-  borderRadius: "8px",
+};
+
+const priceStyle = {
+  color: "#ff8c69",
+  fontWeight: "bold",
+  fontSize: "1.4rem",
+};
+
+const buttonStyle = {
+  background: "linear-gradient(135deg, #ff6b9d, #9b59b6)",
+  color: "#ffffff",
+  padding: "11px 22px",
+  borderRadius: "20px",
   border: "none",
   fontSize: "0.95rem",
   fontFamily: "'Lato', sans-serif",
   cursor: "pointer",
+  transition: "opacity 0.3s",
+  fontWeight: "bold",
   whiteSpace: "nowrap",
 };
+
+const purchaseNoteStyle = {
+  color: "#a89ec9",
+  fontSize: "0.78rem",
+  margin: "0",
+};
+
+const accessGrantedStyle = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: "6px",
+  background: "rgba(78,205,196,0.1)",
+  border: "1px solid rgba(78,205,196,0.2)",
+  borderRadius: "12px",
+  padding: "16px 20px",
+};
+
 const contentStyle = {
-  backgroundColor: "#FFFFFF",
-  borderRadius: "16px",
+  background: "linear-gradient(145deg, #1a1840, #151330)",
+  borderRadius: "20px",
+  overflow: "hidden",
+  boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
+  border: "1px solid rgba(255,107,157,0.1)",
+};
+
+const readingHeaderStyle = {
+  padding: "16px 32px",
+  borderBottom: "1px solid rgba(255,107,157,0.1)",
+  background: "rgba(255,107,157,0.05)",
+  display: "flex",
+  alignItems: "center",
+  gap: "12px",
+};
+
+const readingLabelStyle = {
+  color: "#ff6b9d",
+  fontSize: "0.85rem",
+  fontWeight: "bold",
+  fontFamily: "'Lato', sans-serif",
+};
+
+const readingTitleStyle = {
+  color: "#a89ec9",
+  fontSize: "0.85rem",
+  fontFamily: "'Lato', sans-serif",
+};
+
+const contentTextStyle = {
   padding: "32px",
-  boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
-  color: "#2D3748",
+  color: "#e0d9ff",
   fontSize: "1rem",
-  lineHeight: "1.9",
+  lineHeight: "2",
   fontFamily: "'Lato', sans-serif",
   whiteSpace: "pre-wrap",
 };
+
 const lockedStyle = {
-  backgroundColor: "#FFFFFF",
-  borderRadius: "16px",
+  background: "linear-gradient(145deg, #1a1840, #151330)",
+  borderRadius: "20px",
   padding: "60px 32px",
-  boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
+  boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
   textAlign: "center",
+  border: "1px solid rgba(255,107,157,0.1)",
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: "12px",
+};
+
+const lockIconStyle = {
+  fontSize: "3rem",
+  width: "90px",
+  height: "90px",
+  background: "linear-gradient(135deg, rgba(255,107,157,0.15), rgba(155,89,182,0.15))",
+  borderRadius: "50%",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  marginBottom: "8px",
+};
+
+const lockedTitleStyle = {
+  color: "#ffffff",
+  fontFamily: "'Merriweather', serif",
+  fontSize: "1.4rem",
+  margin: "0",
 };
