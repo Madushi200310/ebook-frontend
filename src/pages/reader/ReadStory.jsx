@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getStoryById } from "../../api/storyApi";
 import { purchaseStory, hasAccess } from "../../api/purchaseApi";
+import { submitFeedback, getFeedbackByStory } from "../../api/feedbackApi";
 import { useAuth } from "../../context/AuthContext";
 import toast from "react-hot-toast";
 
@@ -13,6 +14,9 @@ export default function ReadStory() {
   const [access, setAccess] = useState(false);
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
+  const [feedbacks, setFeedbacks] = useState([]);
+  const [feedbackForm, setFeedbackForm] = useState({ comment: "", rating: 5 });
+  const [submittingFeedback, setSubmittingFeedback] = useState(false);
 
   useEffect(() => {
     getStoryById(id)
@@ -25,6 +29,10 @@ export default function ReadStory() {
         .then((res) => setAccess(res.data.data))
         .catch(() => setAccess(false));
     }
+
+    getFeedbackByStory(id)
+      .then((res) => setFeedbacks(res.data.data || []))
+      .catch(() => {});
   }, [id, user]);
 
   const handlePurchase = async () => {
@@ -43,6 +51,25 @@ export default function ReadStory() {
       toast.error(err.response?.data?.message || "Purchase failed.");
     } finally {
       setPurchasing(false);
+    }
+  };
+
+  const handleFeedbackSubmit = async () => {
+    if (!feedbackForm.comment.trim()) {
+      toast.error("Please write a comment.");
+      return;
+    }
+    setSubmittingFeedback(true);
+    try {
+      await submitFeedback({ storyId: id, ...feedbackForm });
+      toast.success("Feedback submitted!");
+      setFeedbackForm({ comment: "", rating: 5 });
+      const res = await getFeedbackByStory(id);
+      setFeedbacks(res.data.data || []);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to submit feedback.");
+    } finally {
+      setSubmittingFeedback(false);
     }
   };
 
@@ -105,7 +132,6 @@ export default function ReadStory() {
       {/* Content or Locked */}
       {(!story.premium || access) ? (
         <div style={contentStyle}>
-          {/* Reading header */}
           <div style={readingHeaderStyle}>
             <span style={readingLabelStyle}>📖 Reading</span>
             <span style={readingTitleStyle}>{story.title}</span>
@@ -132,6 +158,82 @@ export default function ReadStory() {
           </button>
         </div>
       )}
+
+      {/* Feedback Section */}
+      <div style={feedbackSectionStyle}>
+        <h3 style={feedbackTitleStyle}>💬 Reader Feedback</h3>
+
+        {/* Submit form — only for readers who have access */}
+        {user?.role === "READER" && (!story.premium || access) && (
+          <div style={feedbackFormStyle}>
+            <p style={feedbackFormLabelStyle}>Leave your feedback</p>
+            <div style={{ display: "flex", gap: "8px", marginBottom: "10px" }}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <span
+                  key={star}
+                  onClick={() => setFeedbackForm({ ...feedbackForm, rating: star })}
+                  style={{
+                    fontSize: "1.5rem",
+                    cursor: "pointer",
+                    opacity: feedbackForm.rating >= star ? 1 : 0.3,
+                  }}
+                >
+                  ⭐
+                </span>
+              ))}
+            </div>
+            <textarea
+              placeholder="Share your thoughts about this story..."
+              value={feedbackForm.comment}
+              onChange={(e) => setFeedbackForm({ ...feedbackForm, comment: e.target.value })}
+              rows={3}
+              style={feedbackInputStyle}
+            />
+            <button
+              onClick={handleFeedbackSubmit}
+              disabled={submittingFeedback}
+              style={feedbackButtonStyle}
+            >
+              {submittingFeedback ? "Submitting..." : "Submit Feedback"}
+            </button>
+          </div>
+        )}
+
+        {/* Display feedbacks */}
+        {feedbacks.length === 0 ? (
+          <p style={{ color: "#a89ec9", fontSize: "0.9rem" }}>No feedback yet. Be the first!</p>
+        ) : (
+          feedbacks.map((fb) => (
+            <div key={fb.id} style={feedbackCardStyle}>
+
+              {/* Reader name and rating */}
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+                <span style={{ color: "#ff6b9d", fontWeight: "bold", fontSize: "0.9rem" }}>
+                  👤 {fb.reader.fullName}
+                </span>
+                <span style={{ color: "#ff8c69", fontSize: "0.85rem" }}>
+                  {"⭐".repeat(fb.rating)}
+                </span>
+              </div>
+
+              {/* Reader comment */}
+              <p style={{ color: "#e0d9ff", fontSize: "0.9rem", margin: 0, lineHeight: "1.6" }}>
+                {fb.comment}
+              </p>
+
+              {/* Author reply — shown if exists */}
+              {fb.reply && (
+                <div style={authorReplyStyle}>
+                  <p style={authorReplyLabelStyle}>✍️ Author's Reply</p>
+                  <p style={authorReplyTextStyle}>{fb.reply}</p>
+                </div>
+              )}
+
+            </div>
+          ))
+        )}
+      </div>
+
     </div>
   );
 }
@@ -330,4 +432,103 @@ const lockedTitleStyle = {
   fontFamily: "'Merriweather', serif",
   fontSize: "1.4rem",
   margin: "0",
+};
+
+const feedbackSectionStyle = {
+  marginTop: "32px",
+  background: "linear-gradient(145deg, #1a1840, #151330)",
+  borderRadius: "20px",
+  padding: "32px",
+  boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
+  border: "1px solid rgba(255,107,157,0.1)",
+  display: "flex",
+  flexDirection: "column",
+  gap: "16px",
+};
+
+const feedbackTitleStyle = {
+  fontFamily: "'Merriweather', serif",
+  fontSize: "1.3rem",
+  margin: "0 0 8px 0",
+  background: "linear-gradient(90deg, #ff6b9d, #ff8c69)",
+  WebkitBackgroundClip: "text",
+  WebkitTextFillColor: "transparent",
+};
+
+const feedbackFormStyle = {
+  background: "rgba(255,107,157,0.05)",
+  border: "1px solid rgba(255,107,157,0.15)",
+  borderRadius: "14px",
+  padding: "20px",
+  display: "flex",
+  flexDirection: "column",
+  gap: "10px",
+};
+
+const feedbackFormLabelStyle = {
+  color: "#ff6b9d",
+  fontSize: "0.85rem",
+  fontWeight: "600",
+  textTransform: "uppercase",
+  letterSpacing: "0.5px",
+  margin: 0,
+};
+
+const feedbackInputStyle = {
+  padding: "12px 16px",
+  borderRadius: "12px",
+  border: "1px solid rgba(255,107,157,0.2)",
+  fontSize: "0.95rem",
+  fontFamily: "'Lato', sans-serif",
+  color: "#ffffff",
+  backgroundColor: "rgba(255,255,255,0.05)",
+  outline: "none",
+  resize: "vertical",
+};
+
+const feedbackButtonStyle = {
+  background: "linear-gradient(135deg, #ff6b9d, #9b59b6)",
+  color: "#ffffff",
+  padding: "10px 24px",
+  borderRadius: "20px",
+  border: "none",
+  fontSize: "0.95rem",
+  fontFamily: "'Lato', sans-serif",
+  cursor: "pointer",
+  fontWeight: "bold",
+  alignSelf: "flex-end",
+};
+
+const feedbackCardStyle = {
+  background: "rgba(255,255,255,0.03)",
+  border: "1px solid rgba(255,107,157,0.1)",
+  borderRadius: "12px",
+  padding: "16px",
+  display: "flex",
+  flexDirection: "column",
+  gap: "10px",
+};
+
+const authorReplyStyle = {
+  marginTop: "4px",
+  background: "rgba(78,205,196,0.05)",
+  border: "1px solid rgba(78,205,196,0.15)",
+  borderRadius: "10px",
+  padding: "12px 16px",
+};
+
+const authorReplyLabelStyle = {
+  color: "#4ecdc4",
+  fontSize: "0.8rem",
+  fontWeight: "600",
+  textTransform: "uppercase",
+  letterSpacing: "0.5px",
+  margin: "0 0 6px 0",
+};
+
+const authorReplyTextStyle = {
+  color: "#e0d9ff",
+  fontSize: "0.9rem",
+  margin: 0,
+  lineHeight: "1.6",
 };

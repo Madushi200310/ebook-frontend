@@ -12,6 +12,7 @@ import MyPurchases from "./pages/reader/MyPurchases";
 import Dashboard from "./pages/author/Dashboard";
 import CreateStory from "./pages/author/CreateStory";
 import MyStories from "./pages/author/MyStories";
+import StoryFeedbacks from "./pages/author/StoryFeedbacks";
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/create-story" element={<CreateStory />} />
             <Route path="/my-stories" element={<MyStories />} />
+            <Route path="/story-feedbacks/:storyId" element={<StoryFeedbacks />} />
           </Route>
         </Routes>
       </BrowserRouter>

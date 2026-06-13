@@ -122,6 +122,14 @@ export default function MyStories() {
                         </button>
                       )}
                       <button
+                        onClick={() => navigate(`/story-feedbacks/${story.id}`)}
+                        style={feedbackButtonStyle}
+                        onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
+                        onMouseLeave={e => e.currentTarget.style.opacity = "1"}
+                      >
+                        💬 Feedback
+                      </button>
+                      <button
                         onClick={() => handleDelete(story.id)}
                         style={deleteButtonStyle}
                         onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
@@ -229,6 +237,7 @@ const tdStyle = {
 const actionRowStyle = {
   display: "flex",
   gap: "8px",
+  flexWrap: "wrap",
 };
 
 const premiumBadge = {
@@ -286,6 +295,18 @@ const publishButtonStyle = {
   padding: "6px 14px",
   borderRadius: "20px",
   border: "none",
+  fontSize: "0.85rem",
+  fontFamily: "'Lato', sans-serif",
+  cursor: "pointer",
+  transition: "opacity 0.3s",
+};
+
+const feedbackButtonStyle = {
+  background: "rgba(78,205,196,0.15)",
+  color: "#4ecdc4",
+  padding: "6px 14px",
+  borderRadius: "20px",
+  border: "1px solid rgba(78,205,196,0.3)",
   fontSize: "0.85rem",
   fontFamily: "'Lato', sans-serif",
   cursor: "pointer",
